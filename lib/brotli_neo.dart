@@ -16,3 +16,8 @@ export 'src/encoder/streaming_encoder.dart' show BrotliEncoder;
 export 'src/options.dart';
 export 'src/v2/decoder/decoder_v2.dart';
 export 'src/v2/encoder/encoder_v2.dart';
+
+export 'src/compat/codec.dart' show BrotliCodec;
+
+export 'package:blit/convert.dart'
+    show ByteCodec, ByteCodecOperations, ByteCodecSession;

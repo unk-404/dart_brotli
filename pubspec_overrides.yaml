@@ -1,0 +1,6 @@
+# Source-checkout pins for the v3 preview, until the hosted packages are released.
+dependency_overrides:
+  blit:
+    git:
+      url: https://github.com/unk-404/dart_blit
+      ref: ee5334bd172f69a6afead1fc113c2ad0553cb03e

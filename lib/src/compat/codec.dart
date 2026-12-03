@@ -16,6 +16,10 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:blit/convert.dart';
+
+import '../v2/decoder/decoder_v2.dart';
+import '../v2/encoder/encoder_v2.dart';
 import '../decoder/decoder.dart';
 import '../encoder/encoder.dart';
 import '../options.dart';
@@ -30,11 +34,21 @@ const int _decoderChunkSize = 64 * 1024;
 /// final compressed = codec.encode(utf8.encode('hello'));
 /// final text = codec.decodeToString(compressed);
 /// ```
-final class BrotliCodec extends Codec<List<int>, List<int>> {
+final class BrotliCodec extends Codec<List<int>, List<int>>
+    implements ByteCodec, ByteCodecSession {
+  @override
+  ByteCodecSession openSession() => this;
+  @override
+  void close() {}
+
   const BrotliCodec({
+    this.fastEncoding = false,
     this.encodeOptions = const BrotliEncodeOptions(),
     this.decodeOptions = const BrotliDecodeOptions(),
   });
+
+  /// Enables the speed-oriented parser for supported qualities and windows.
+  final bool fastEncoding;
 
   /// Options used by [encode]/[encoder].
   final BrotliEncodeOptions encodeOptions;
@@ -44,25 +58,81 @@ final class BrotliCodec extends Codec<List<int>, List<int>> {
 
   @override
   Converter<List<int>, List<int>> get encoder =>
-      BrotliEncoderConverter(encodeOptions);
+      BrotliEncoderConverter(encodeOptions, fastEncoding);
 
   @override
   Converter<List<int>, List<int>> get decoder =>
       BrotliDecoderConverter(decodeOptions);
 
   @override
-  List<int> encode(List<int> input) => encoder.convert(input);
+  Uint8List encode(List<int> input) =>
+      encodeBytes(input is Uint8List ? input : Uint8List.fromList(input));
 
   @override
-  List<int> decode(List<int> encoded) => decoder.convert(encoded);
+  Uint8List decode(
+    List<int> encoded, {
+    int? expectedLength,
+    int? maxOutputLength,
+  }) {
+    final requested = decodeLimit(expectedLength, maxOutputLength);
+    final configured = decodeOptions.maxOutputSize;
+    final limit =
+        configured == null || (requested != null && requested < configured)
+        ? requested
+        : configured;
+    final input = encoded is Uint8List ? encoded : Uint8List.fromList(encoded);
+    if (expectedLength != null) {
+      decodeLimit(expectedLength, limit);
+      final output = Uint8List(expectedLength);
+      decodeInto(input, output, expectedLength: expectedLength);
+      return output;
+    }
+    return BrotliDecoderV2.decode(input, options: _withLimit(limit));
+  }
+
+  BrotliDecodeOptions _withLimit(int? limit) =>
+      limit == decodeOptions.maxOutputSize
+      ? decodeOptions
+      : BrotliDecodeOptions(
+          maxOutputSize: limit,
+          eagerOutput: decodeOptions.eagerOutput,
+          allowLargeWindow: decodeOptions.allowLargeWindow,
+          compoundDictionary: decodeOptions.compoundDictionary,
+          preparedDictionary: decodeOptions.preparedDictionary,
+          sharedDictionary: decodeOptions.sharedDictionary,
+        );
+
+  @override
+  int encodeInto(Uint8List input, Uint8List output) =>
+      copyCodecOutput(encodeBytes(input), output);
+
+  @override
+  int decodeInto(Uint8List input, Uint8List output, {int? expectedLength}) {
+    final limit = decodeLimit(expectedLength, output.length)!;
+    final destination = limit == output.length
+        ? output
+        : Uint8List.sublistView(output, 0, limit);
+    if (input.buffer == output.buffer &&
+        input.offsetInBytes < destination.offsetInBytes + limit &&
+        destination.offsetInBytes < input.offsetInBytes + input.length) {
+      input = Uint8List.fromList(input);
+    }
+    return checkDecodedLength(
+      BrotliDecoderV2.decodeInto(destination, input, options: decodeOptions),
+      expectedLength,
+    );
+  }
+
+  /// Incrementally decodes Dart byte streams.
+  Converter<List<int>, List<int>> get streamDecoder => decoder;
 
   /// Encodes [input] and returns the backing bytes directly.
-  Uint8List encodeBytes(Uint8List input) =>
-      brotliCompress(input, options: encodeOptions);
+  Uint8List encodeBytes(Uint8List input) => fastEncoding
+      ? BrotliEncoderV2.encode(input, options: encodeOptions)
+      : brotliCompress(input, options: encodeOptions);
 
   /// Decodes [input] and returns the backing bytes directly.
-  Uint8List decodeBytes(Uint8List input) =>
-      brotliDecompress(input, options: decodeOptions);
+  Uint8List decodeBytes(Uint8List input) => decode(input);
 
   /// Decodes a Brotli-compressed UTF-8 string.
   String decodeToString(List<int> input, {bool allowMalformed = false}) {
@@ -77,19 +147,25 @@ final class BrotliCodec extends Codec<List<int>, List<int>> {
 
 /// One-shot encoder converter (`Converter<List<int>, List<int>>`).
 final class BrotliEncoderConverter extends Converter<List<int>, List<int>> {
-  const BrotliEncoderConverter([this.options = const BrotliEncodeOptions()]);
+  const BrotliEncoderConverter([
+    this.options = const BrotliEncodeOptions(),
+    this.fast = false,
+  ]);
+  final bool fast;
 
   final BrotliEncodeOptions options;
 
   @override
   List<int> convert(List<int> input) {
     final bytes = input is Uint8List ? input : Uint8List.fromList(input);
-    return brotliCompress(bytes, options: options);
+    return fast
+        ? BrotliEncoderV2.encode(bytes, options: options)
+        : brotliCompress(bytes, options: options);
   }
 
   @override
   Sink<List<int>> startChunkedConversion(Sink<List<int>> sink) {
-    return BrotliEncoderSink(options, sink);
+    return BrotliEncoderSink(options, sink, fast: fast);
   }
 }
 
@@ -114,7 +190,8 @@ final class BrotliDecoderConverter extends Converter<List<int>, List<int>> {
 /// Chunked encoder sink: accumulates input and emits the compressed stream on
 /// [close] (Brotli encoding needs the whole block to make decisions).
 final class BrotliEncoderSink implements Sink<List<int>> {
-  BrotliEncoderSink(this.options, this._sink);
+  BrotliEncoderSink(this.options, this._sink, {this.fast = false});
+  final bool fast;
 
   final BrotliEncodeOptions options;
   final Sink<List<int>> _sink;
@@ -135,7 +212,12 @@ final class BrotliEncoderSink implements Sink<List<int>> {
       return;
     }
     _closed = true;
-    _sink.add(brotliCompress(_input.takeBytes(), options: options));
+    final input = _input.takeBytes();
+    _sink.add(
+      fast
+          ? BrotliEncoderV2.encode(input, options: options)
+          : brotliCompress(input, options: options),
+    );
     _sink.close();
   }
 }

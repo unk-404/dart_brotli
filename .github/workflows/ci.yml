@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [master]
+    branches: [master, v3-api-performance]
   pull_request:
 
 permissions:
@@ -149,7 +149,7 @@ jobs:
   publish:
     name: publish benchmark charts
     needs: benchmark
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/v3-api-performance')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

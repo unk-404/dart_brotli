@@ -155,3 +155,9 @@ the changed SVG to `assets/` with `[skip ci]`.
 
 MIT. The static dictionary, context table and test corpus are derived from
 Google's Brotli reference implementation (MIT); see `LICENSE` and `NOTICE`.
+
+## v3 byte API
+
+BrotliCodec adds exact-size decoding, bounded output, an incremental streamDecoder and opt-in fastEncoding. A known output length now decodes straight into its final buffer.
+
+Each codec exposes `encode`, `decode`, `encodeInto` and `decodeInto`. Into operations accept the input first and return the written byte count. Use `openSession()` for a sequence of independent blocks or frames and close it when done. A decoder checks `expectedLength` for exact equality and enforces `maxOutputLength` across the entire input.

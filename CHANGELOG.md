@@ -1,3 +1,7 @@
+## 3.0.0-dev.1
+
+- BrotliCodec adds exact-size decoding, bounded output, an incremental streamDecoder and opt-in fastEncoding. A known output length now decodes straight into its final buffer.
+
 ## 0.2.0
 
 - **Breaking**: new performance-first raw API in `package:brotli_neo/v2.dart`

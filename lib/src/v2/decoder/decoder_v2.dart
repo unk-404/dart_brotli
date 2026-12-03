@@ -40,11 +40,9 @@ abstract final class BrotliDecoderV2 {
         if (error.code != BrotliErrorCode.outputLimitExceeded) {
           rethrow;
         }
-        final next = capacity * 2;
-        if (limit != null && next > limit) {
-          rethrow;
-        }
-        if (next > (1 << 30)) {
+        final ceiling = limit ?? (1 << 30);
+        final next = capacity > ceiling ~/ 2 ? ceiling : capacity * 2;
+        if (next <= capacity) {
           rethrow;
         }
         capacity = next;

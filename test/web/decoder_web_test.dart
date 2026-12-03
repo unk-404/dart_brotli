@@ -10,7 +10,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:brotli_neo/brotli_neo.dart';
-import 'package:brotli_neo/compat.dart';
 import 'package:test/test.dart';
 
 /// Empty stream: window 16 + `11` empty last meta-block.
