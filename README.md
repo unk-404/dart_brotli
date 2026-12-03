@@ -25,17 +25,16 @@ Pure Dart Brotli (RFC 7932) encoder and decoder.
 - **v0.2.0 performance core**: a new raw `Uint8List` API with 64-bit
   accumulators on VM/AOT and a safe 32-bit Web fallback. AOT q5 throughput is
   ~90–160% of the Rust `brotli` oracle on the 1 MiB benchmark corpus.
-- **Bold rewrite, legacy retained**: `package:brotli_neo/v2.dart` is the new
-  primary API; the v0.1 blit-native and compat APIs remain available during
-  migration.
-- **blit 0.2.1**: file helpers use `Blit`/`BlitFile`; `encodeBytes`/`decodeBytes`
-  return zero-copy `Bytes` views, and the blit-native API routes through v2.
+- The v3 `BrotliCodec` is the primary API. `package:brotli_neo/v2.dart` exposes
+  the lower-level encoder and decoder.
+- The blit adapters use Blit 3.0 and expose `Bytes` views through
+  `encodeBytes` and `decodeBytes`.
 - **Format coverage**: RFC 7932, large window, compound + prepared compound
   dictionaries, serialized shared dictionaries, streaming, qualities 0–11.
 - **Pure Dart**: no native assets, no FFI in the codec; VM and Web (dart2js /
   dart2wasm) are supported.
 
-> Status: 0.2.0. The decoder is byte-exact on all 22 RFC corpus pairs. The v2
+> The decoder is byte-exact on all 22 RFC corpus pairs. The v2
 > encoder/decoder pass the VM/AOT performance gate on the core corpus; Web
 > correctness is covered by Chrome/Node 1 MiB tests.
 
@@ -83,7 +82,7 @@ final raw = brotliDecode(compressed);
 
 ```yaml
 dependencies:
-  brotli_neo: ^0.2.0
+  brotli_neo: ^3.0.0
 ```
 
 For a legacy `Uint8List` API:

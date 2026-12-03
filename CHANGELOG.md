@@ -1,5 +1,6 @@
-## 3.0.0-dev.1
+## 3.0.0
 
+- **Breaking:** The default import exposes the v3 byte codec API. Existing v0.2 callers can migrate by importing `package:brotli_neo/compat.dart`.
 - BrotliCodec adds exact-size decoding, bounded output, an incremental streamDecoder and opt-in fastEncoding. A known output length now decodes straight into its final buffer.
 
 ## 0.2.0
