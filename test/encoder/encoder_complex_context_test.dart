@@ -6,7 +6,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:brotli_neo/brotli_neo.dart';
+import 'package:brotli_neo/compat.dart';
 import 'package:brotli_neo/src/encoder/context_modeling.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;

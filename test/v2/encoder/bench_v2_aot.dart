@@ -19,7 +19,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:brotli_neo/brotli_neo.dart';
+import 'package:brotli_neo/compat.dart';
 
 import '../../../benchmark/corpus.dart';
 

@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:brotli_neo/brotli_neo.dart';
+import 'package:brotli_neo/compat.dart';
 import 'package:test/test.dart';
 
 void main() {

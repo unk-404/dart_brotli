@@ -3,4 +3,4 @@ dependency_overrides:
   blit:
     git:
       url: https://github.com/unk-404/dart_blit
-      ref: f086aa2cd75577bcf92b860cfa0b5ee255053ff0
+      ref: 1188c110ca1c5633aeda8b979c9d8e6ef96e5a9f

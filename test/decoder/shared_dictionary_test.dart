@@ -13,7 +13,6 @@ library;
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:brotli_neo/brotli_neo.dart' show Bytes, brotliDecode;
 import 'package:brotli_neo/compat.dart';
 import 'package:brotli_neo/src/common/format_tables.dart';
 import 'package:brotli_neo/src/common/context_lookup.dart';

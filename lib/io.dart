@@ -1,6 +1,6 @@
 /// Optional file helpers for Brotli streams.
 ///
-/// Backed by `package:blit` 0.2.x (`BlitFile`/`Blit`), which uses native
+/// Backed by `BlitFile` from `package:blit`, which uses native
 /// random-access I/O on the VM and Web storage on the browser, so this library
 /// stays web-safe: it never imports `dart:io`.
 ///
@@ -16,7 +16,7 @@ library;
 
 import 'dart:typed_data';
 
-import 'package:blit/blit.dart';
+import 'package:blit/advanced.dart';
 
 import 'src/common/errors.dart';
 import 'src/decoder/decoder.dart';
@@ -39,10 +39,7 @@ Future<Uint8List> brotliDecodeFile(
   String path, {
   BrotliDecodeOptions options = const BrotliDecodeOptions(),
 }) async {
-  final file = await const Blit().open(
-    path,
-    options: const FileOptions(mode: FileMode.read, create: false),
-  );
+  final file = await BlitFile.open(path);
   try {
     final decoder = BrotliDecoder(options: options);
     final output = Uint8List(_fileChunkSize);
@@ -94,16 +91,18 @@ Future<void> brotliEncodeFile(
   bool create = true,
 }) async {
   final compressed = brotliCompress(input, options: options);
-  final file = await const Blit().open(
-    path,
-    options: FileOptions(
-      mode: FileMode.write,
-      create: create,
-      truncate: true,
+  final file = BlitFile.fromFile(
+    await AsyncFile.open(
+      path,
+      options: FileOptions(
+        mode: FileMode.write,
+        create: create,
+        truncate: true,
+      ),
     ),
   );
   try {
-    await file.write(compressed);
+    await file.writeAllAt(0, compressed);
     await file.flush();
   } finally {
     await file.close();

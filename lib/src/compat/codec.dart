@@ -123,6 +123,8 @@ final class BrotliCodec extends Codec<List<int>, List<int>>
     );
   }
 
+  Codec<List<int>, List<int>> asDartCodec() => this;
+
   /// Incrementally decodes Dart byte streams.
   Converter<List<int>, List<int>> get streamDecoder => decoder;
 

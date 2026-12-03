@@ -1,4 +1,4 @@
-import 'package:brotli_neo/brotli_neo.dart';
+import 'package:brotli_neo/compat.dart';
 
 void main() {
   // One-shot APIs (implementation lands in D1/E0).

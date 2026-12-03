@@ -1,5 +1,23 @@
 # brotli_neo
 
+## v3 byte API
+BrotliCodec adds exact-size decoding, bounded output, an incremental streamDecoder and opt-in fastEncoding. A known output length now decodes straight into its final buffer.
+
+Each codec exposes `encode`, `decode`, `encodeInto` and `decodeInto`. Into operations accept the input first and return the written byte count. Use `openSession()` for a sequence of independent blocks or frames and close it when done. A decoder checks `expectedLength` for exact equality and enforces `maxOutputLength` across the entire input.
+
+```dart
+import 'dart:typed_data';
+import 'package:brotli_neo/brotli_neo.dart';
+
+Uint8List roundTrip(Uint8List input) {
+  const codec = BrotliCodec();
+  final compressed = codec.encode(input);
+  return codec.decode(compressed, expectedLength: input.length);
+}
+```
+
+The v0.2 APIs used in the examples below are available from `package:brotli_neo/compat.dart`.
+
 Pure Dart Brotli (RFC 7932) encoder and decoder.
 
 ![brotli_neo vs Rust brotli: decode/encode, 1 MiB, Q5](https://raw.githubusercontent.com/unk-404/dart_brotli/master/assets/benchmarks.svg)
@@ -55,7 +73,7 @@ so run it on an idle machine.
 The legacy blit-native API remains available:
 
 ```dart
-import 'package:brotli_neo/brotli_neo.dart';
+import 'package:brotli_neo/compat.dart';
 
 final compressed = brotliEncode(Bytes.fromList([1, 2, 3, 4]));
 final raw = brotliDecode(compressed);
@@ -155,9 +173,3 @@ the changed SVG to `assets/` with `[skip ci]`.
 
 MIT. The static dictionary, context table and test corpus are derived from
 Google's Brotli reference implementation (MIT); see `LICENSE` and `NOTICE`.
-
-## v3 byte API
-
-BrotliCodec adds exact-size decoding, bounded output, an incremental streamDecoder and opt-in fastEncoding. A known output length now decodes straight into its final buffer.
-
-Each codec exposes `encode`, `decode`, `encodeInto` and `decodeInto`. Into operations accept the input first and return the written byte count. Use `openSession()` for a sequence of independent blocks or frames and close it when done. A decoder checks `expectedLength` for exact equality and enforces `maxOutputLength` across the entire input.

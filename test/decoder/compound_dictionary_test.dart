@@ -27,7 +27,6 @@ library;
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:brotli_neo/brotli_neo.dart' show Bytes, brotliDecode;
 import 'package:brotli_neo/compat.dart';
 import 'package:brotli_neo/src/decoder/decoder_metablock.dart'
     show isCompoundDictionaryDistance, staticDictionaryAddress;

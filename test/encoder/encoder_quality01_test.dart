@@ -6,7 +6,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:brotli_neo/brotli_neo.dart';
+import 'package:brotli_neo/compat.dart';
 import 'package:brotli_neo/src/common/format_tables.dart'
     hide numDistanceShortCodes;
 import 'package:brotli_neo/src/encoder/bit_writer.dart';

@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:brotli_neo/brotli_neo.dart';
+import 'package:brotli_neo/compat.dart';
 import 'package:brotli_neo/src/v2/encoder/bit_writer_js.dart' as js;
 import 'package:brotli_neo/src/v2/encoder/bit_writer_vm.dart' as vm;
 import 'package:test/test.dart';
